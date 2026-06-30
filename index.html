@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartier - Les Santos Authentic Experience</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cartier: {
+                            red: '#7B1113',      /* Iconic Cartier Red */
+                            redDark: '#4A0A0B',  /* Deep Velvet Crimson */
+                            gold: '#C5A059',     /* Satin Gold */
+                            goldLight: '#E5C483',/* Radiant Champagne Gold */
+                            sand: '#FDFBF7',     /* Premium Light Sand Background */
+                            charcoal: '#141414'  /* Pure Luxurious Black */
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom luxury animations */
+        @keyframes goldGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(197, 160, 89, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(197, 160, 89, 0.6); }
+        }
+        .gold-glow {
+            animation: goldGlow 3s infinite;
+        }
+
+        /* SVG checkmark drawing animation */
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #C5A059;
+            fill: none;
+            transition: stroke-dashoffset 1s cubic-bezier(0.65, 0, 0.45, 1);
+        }
+
+        .checkmark-kick {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            stroke-width: 3;
+            stroke: #C5A059;
+            fill: none;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.65, 0, 0.45, 1) 0.8s;
+        }
+
+        .verified .checkmark-circle {
+            stroke-dashoffset: 0;
+        }
+
+        .verified .checkmark-kick {
+            stroke-dashoffset: 0;
+        }
+
+        /* Ambient rotating loader */
+        .spinner-ring {
+            transition: opacity 0.4s ease;
+        }
+
+        /* Hide scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-cartier-sand text-cartier-charcoal font-sans antialiased selection:bg-cartier-gold selection:text-white overflow-x-hidden">
+
+    <!-- AUTOMATIC INSTANT VERIFICATION INTRO OVERLAY -->
+    <div id="verification-overlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-cartier-redDark via-[#2c0506] to-cartier-charcoal text-white transition-all duration-1000 ease-in-out">
+        
+        <!-- Subtle luxury background grid -->
+        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(circle, #C5A059 1px, transparent 1px); background-size: 32px 32px;"></div>
+        
+        <!-- Branding Header -->
+        <div class="mb-12 text-center select-none">
+            <span class="font-serif text-3xl lg:text-4xl tracking-[0.3em] text-white font-light">Cartier</span>
+            <div class="h-[1px] w-12 bg-cartier-gold/40 mx-auto mt-3"></div>
+        </div>
+
+        <!-- Central Verification Animation Hub -->
+        <div class="relative w-48 h-48 flex items-center justify-center">
+            
+            <!-- Standard Circular Spinning Loader -->
+            <div id="spinner" class="absolute w-24 h-24 border-2 border-cartier-gold/10 border-t-cartier-gold rounded-full animate-spin"></div>
+            
+            <!-- Classical Luxury SVG Checkmark Container -->
+            <div id="checkmark-wrapper" class="w-24 h-24 opacity-0 scale-90 transition-all duration-500 ease-out flex items-center justify-center">
+                <svg class="w-20 h-20" viewBox="0 0 52 52">
+                    <circle class="checkmark-circle" cx="26" cy="26" r="25" />
+                    <path class="checkmark-kick" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Dynamic Status Subtext -->
+        <div class="text-center mt-6 space-y-2">
+            <h2 id="status-title" class="font-serif text-lg tracking-[0.2em] uppercase text-stone-300 font-semibold transition-all duration-300">
+                Verifying NFC Certificate...
+            </h2>
+            <p id="status-desc" class="text-xs text-stone-500 tracking-wider font-mono uppercase transition-all duration-300">
+                Securing cryptographic twin ledger
+            </p>
+        </div>
+
+        <!-- Security Badge footer -->
+        <div class="absolute bottom-10 flex items-center space-x-2 text-[9px] font-mono tracking-[0.2em] text-stone-500 uppercase">
+            <svg class="w-3.5 h-3.5 text-cartier-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+            <span>Cartier Ledger Protocol</span>
+        </div>
+    </div>
+
+    <!-- World-Class Header -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-cartier-sand/80 backdrop-blur-md border-b border-cartier-gold/10 px-6 py-4 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Brand Logotype styled to Cartier luxury standard -->
+            <div class="flex flex-col cursor-pointer" onclick="replayAnimation()">
+                <span class="font-serif text-2xl lg:text-3xl tracking-[0.25em] text-cartier-red font-semibold select-none">Cartier</span>
+                <span class="text-[9px] tracking-[0.4em] uppercase text-cartier-gold -mt-1 pl-1">Les Santos</span>
+            </div>
+            
+            <!-- Dynamic Live NFC Status Badge -->
+            <div class="flex items-center space-x-3">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="nfc-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="nfc-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span id="header-nfc-badge" class="text-[11px] tracking-widest uppercase font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 cursor-pointer hover:border-cartier-gold/40 transition-colors" onclick="replayAnimation()">
+                    NFC Connected
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="pt-24 pb-20">
+
+        <!-- HERO SECTION / CRYPTOGRAPHIC AUTENTICATION REPORT -->
+        <section class="max-w-7xl mx-auto px-6 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Left Column: Blockchain Ledger & Specimen Profile -->
+            <div class="lg:col-span-5 flex flex-col justify-center space-y-8 order-2 lg:order-1">
+                <div class="space-y-3">
+                    <h2 class="text-xs uppercase tracking-[0.3em] text-cartier-gold font-bold">Secured Digital Ecosystem</h2>
+                    <h1 class="font-serif text-4xl lg:text-5xl text-cartier-red font-bold leading-tight">
+                        Ledger-Verified <br>Authenticity
+                    </h1>
+                </div>
+
+                <p class="text-sm text-gray-600 leading-relaxed max-w-md">
+                    Every singular masterpiece from the <span class="font-serif italic font-semibold text-cartier-charcoal text-base">Les Santos Cartier</span> range is embedded with a military-grade cryptographic NFC microchip, tethered directly to an immutable, unique digital certificate of authenticity hosted on the decentralized ledger protocol.
+                </p>
+
+                <!-- Premium Live Profile Panel (Bottle Specimen #169) -->
+                <div class="bg-white border border-cartier-gold/30 rounded-xl p-6 shadow-sm gold-glow transition-all duration-300">
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
+                        <div>
+                            <span class="text-[10px] uppercase text-gray-400 tracking-widest font-semibold">Unique Serial Number</span>
+                            <h3 class="text-2xl font-serif font-bold text-cartier-red tracking-wide" id="bottle-display">Bottle #169 / 500</h3>
+                        </div>
+                        <div class="bg-cartier-red text-white p-2.5 rounded-lg text-center min-w-[85px] border border-cartier-gold/20">
+                            <span class="block text-[8px] uppercase tracking-wider opacity-80 font-semibold">Edition</span>
+                            <span class="text-xs font-black tracking-widest">LIMITED</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-xs text-gray-500">
+                        <div class="flex justify-between">
+                            <span>Specimen Status:</span>
+                            <span id="bottle-status-badge" class="text-emerald-600 font-bold uppercase tracking-wider">● Authentic & Sealed</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Blockchain Ledger:</span>
+                            <span class="font-mono text-cartier-charcoal">Cartier Ledger Mainnet</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Transaction Signature:</span>
+                            <span class="font-mono text-gray-400 truncate max-w-[150px] cursor-pointer hover:text-cartier-gold border-b border-dashed border-gray-200 hover:border-cartier-gold" onclick="copyHash()" title="Copy Signature Hash">0x7B11...A059e419</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Registry Date:</span>
+                            <span class="text-cartier-charcoal">June 26, 2026</span>
+                        </div>
+                    </div>
+
+                    <!-- Simulator specimen switcher -->
+                    <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+                        <label for="bottle-select" class="text-xs text-gray-500 whitespace-nowrap">Verify another bottle:</label>
+                        <select id="bottle-select" onchange="changeBottle(this.value)" class="bg-gray-50 border border-gray-200 text-xs rounded p-1.5 text-cartier-charcoal font-semibold focus:outline-none focus:border-cartier-gold">
+                            <option value="169">#169 (Your Specimen)</option>
+                            <option value="001">#001 (Genesis Edition)</option>
+                            <option value="250">#250 (Mid-Point Collectible)</option>
+                            <option value="500">#500 (Final Masterpiece)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Interactive Toast Alert Notification -->
+                <div id="copy-toast" class="hidden text-xs bg-cartier-charcoal text-white px-4 py-2.5 rounded-lg self-start transition-opacity duration-300 shadow-md border border-white/5">
+                    Secure cryptographic hash copied to clipboard!
+                </div>
+            </div>
+
+            <!-- Right Column: Premium Package representation -->
+            <div class="lg:col-span-7 flex flex-col items-center justify-center order-1 lg:order-2">
+                <div class="relative w-full max-w-lg aspect-square bg-gradient-to-tr from-stone-100 to-stone-50 rounded-2xl border border-cartier-gold/15 p-6 md:p-8 shadow-inner flex flex-col justify-between overflow-hidden">
+                    
+                    <!-- Box background structural geometry microgrid lines -->
+                    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(circle, #7B1113 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+                    
+                    <!-- Structural Labeling metadata -->
+                    <div class="w-full flex justify-between items-center z-10">
+                        <span class="text-[10px] font-mono text-gray-400 tracking-widest">LES SANTOS CARTIER // DIGITAL TWIN PROOF</span>
+                        <div class="flex items-center space-x-1.5">
+                            <span id="twin-pulse-dot" class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-[9px] font-mono text-gray-400">ACTIVE</span>
+                        </div>
+                    </div>
+
+                    <!-- Luxury Package Graphic Setup -->
+                    <div class="my-auto py-6 relative flex flex-col items-center justify-center">
+                        
+                        <!-- Premium Red Cartier presentation Box -->
+                        <div class="relative w-64 h-64 bg-[#7B1113] rounded-xl shadow-2xl flex flex-col justify-between p-6 transform hover:scale-105 transition-all duration-500 border border-cartier-gold/30">
+                            
+                            <!-- Box Leather pattern textures -->
+                            <div class="absolute inset-0 rounded-xl opacity-25 border border-white/10 pointer-events-none"></div>
+                            
+                            <!-- Gold Plate Engraving Panel, dynamically rendering the active serial -->
+                            <div class="w-full bg-gradient-to-r from-cartier-gold via-cartier-goldLight to-cartier-gold border border-white/40 shadow-md p-4 rounded text-center my-auto flex flex-col items-center justify-center space-y-1">
+                                <span class="font-serif text-xs tracking-widest text-[#4A320F] uppercase opacity-75">Les Santos</span>
+                                <span class="font-serif text-2xl font-bold text-[#4A320F] tracking-wider">Cartier</span>
+                                <span class="text-[10px] font-mono text-[#4A320F]/80 font-bold border-t border-[#4A320F]/20 pt-1 mt-1 w-full" id="box-plate-number">169 / 500</span>
+                            </div>
+
+                            <!-- Embedded chip pointer notification -->
+                            <div class="absolute bottom-4 right-4 flex items-center space-x-1.5 opacity-80">
+                                <svg class="w-4 h-4 text-cartier-gold animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="text-[9px] text-white tracking-widest uppercase">NFC Tag</span>
+                            </div>
+                        </div>
+
+                        <!-- Elegant Smartphone mockup representing instant scanning loop -->
+                        <div class="absolute -bottom-6 -right-4 md:-right-8 w-44 bg-cartier-charcoal rounded-3xl p-2.5 shadow-2xl border border-white/10 transform rotate-12 hover:rotate-0 transition-all duration-500 z-20">
+                            <div class="bg-white rounded-[20px] p-4 text-center overflow-hidden aspect-[9/16] flex flex-col justify-between shadow-inner">
+                                <div class="flex justify-between items-center text-[8px] text-gray-400 font-semibold">
+                                    <span>15:02</span>
+                                    <div class="h-3 w-12 bg-black rounded-full mx-auto"></div>
+                                    <span class="text-emerald-500 font-bold">NFC</span>
+                                </div>
+                                
+                                <div class="my-auto py-2">
+                                    <div id="phone-verification-badge" class="mx-auto w-10 h-10 bg-emerald-500 text-white rounded-full flex items-center justify-center mb-2 transition-transform duration-500">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <span class="text-[9px] uppercase tracking-widest text-gray-400 block mb-0.5">Cartier Verified</span>
+                                    <h4 id="phone-verified-status" class="font-serif text-sm font-bold text-cartier-red">GENUINE CREATION</h4>
+                                    <span class="text-[9px] font-mono text-gray-500 block mt-2" id="phone-number-display">N. 169/500</span>
+                                </div>
+
+                                <div class="text-[7px] text-gray-300 font-mono border-t border-gray-100 pt-2">
+                                    SOLANA LEDGER // SECURE
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Informational legend footnote -->
+                    <p class="w-full text-center text-[10px] text-gray-400 italic z-10 mt-4">
+                        * The high-frequency NFC chip is securely embedded underneath the solid gold finish plate on the bottle.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SECTION: EXCLUSIVE COHORT GATHERING IN PARIS -->
+        <section class="bg-cartier-charcoal text-white py-24 relative overflow-hidden">
+            <!-- Structural geometric backdrops -->
+            <div class="absolute -top-10 -right-10 w-96 h-96 border border-cartier-gold/15 rounded-full pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-96 h-96 border border-cartier-gold/10 rounded-full pointer-events-none"></div>
+
+            <div class="max-w-5xl mx-auto px-6 relative z-10">
+                <div class="text-center space-y-4 mb-16">
+                    <span class="text-xs uppercase tracking-[0.4em] text-cartier-gold font-bold">An Experience Beyond Horizons</span>
+                    <h2 class="font-serif text-4xl lg:text-5xl font-semibold text-white">L'Événement Les Santos</h2>
+                    <div class="w-24 h-[1px] bg-cartier-gold mx-auto my-3"></div>
+                    <p class="text-sm text-gray-400 max-w-xl mx-auto italic font-serif">
+                        A private ceremonial gathering, exclusively restricted to the 500 accredited owners globally.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                    <!-- Column: Logistics, Location & Invitation brief -->
+                    <div class="lg:col-span-7 bg-stone-900/60 border border-cartier-gold/20 rounded-2xl p-8 flex flex-col justify-between space-y-8">
+                        <div class="space-y-4">
+                            <span id="pass-tag" class="inline-block bg-cartier-red text-white text-[10px] font-bold tracking-widest px-3 py-1 rounded border border-cartier-gold/20">RESERVED INVITATION</span>
+                            <h3 class="font-serif text-3xl text-cartier-goldLight font-bold">Rendez-vous in Paris</h3>
+                            <p class="text-sm text-stone-300 leading-relaxed">
+                                In the beating pulse of the Ville Lumière, the private doors to a historic, classified architectural gem will open. An immersive multi-sensory journey honoring the unbreakable nexus of high jewelry design, olfactory craftsmanship, and digital security innovation.
+                            </p>
+                        </div>
+
+                        <!-- Time & Space metrics -->
+                        <div class="grid grid-cols-2 gap-6 border-t border-stone-800 pt-6">
+                            <div>
+                                <span class="text-[10px] uppercase text-gray-500 tracking-wider">Inaugural Date</span>
+                                <p class="text-lg font-serif font-bold text-white">July 26, 2026</p>
+                                <p class="text-xs text-cartier-gold">In exactly 1 month</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase text-gray-500 tracking-wider">Elite Location</span>
+                                <p class="text-lg font-serif font-bold text-white">Secret Place, Paris</p>
+                                <p class="text-xs text-stone-400">Disclosed only to validated owners</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column: Dynamic Verification Registration form tethered to bottle verification -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-stone-900 to-black border border-cartier-gold/25 rounded-2xl p-8 flex flex-col justify-between relative">
+                        <div id="rsvp-interactive-box" class="space-y-6">
+                            <h4 class="font-serif text-xl font-bold text-white">Verify & Reserve Spot</h4>
+                            <p id="rsvp-desc-text" class="text-xs text-stone-400 leading-relaxed">
+                                Provide your registration details associated with your NFC credentials to request your personalized, non-transferable access credentials.
+                            </p>
+
+                            <!-- Reservation Form fields -->
+                            <div class="space-y-4 text-xs">
+                                <div>
+                                    <label class="block text-[10px] uppercase text-stone-500 tracking-wider mb-1.5 font-semibold">Validated Specimen</label>
+                                    <input type="text" id="event-bottle-id" readonly class="w-full bg-stone-950 border border-stone-800 rounded px-3 py-2.5 text-cartier-gold focus:outline-none font-mono" value="Bottle #169">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase text-stone-500 tracking-wider mb-1.5 font-semibold">Your Name on Access Pass</label>
+                                    <input type="text" id="event-name" placeholder="e.g., Jean-Louis Cartier" class="w-full bg-stone-950 border border-stone-800 rounded px-3 py-2.5 text-white focus:outline-none focus:border-cartier-gold transition-all duration-300">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase text-stone-500 tracking-wider mb-1.5 font-semibold">Secure Contact Email</label>
+                                    <input type="email" id="event-email" placeholder="name@domain.com" class="w-full bg-stone-950 border border-stone-800 rounded px-3 py-2.5 text-white focus:outline-none focus:border-cartier-gold transition-all duration-300">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submission trigger -->
+                        <div class="mt-8">
+                            <button id="rsvp-submit-btn" onclick="requestEventPass()" class="w-full bg-gradient-to-r from-cartier-gold to-cartier-goldLight text-cartier-charcoal text-[11px] uppercase tracking-widest py-3.5 rounded-lg font-bold hover:from-white hover:to-white transition-all duration-300 shadow-md">
+                                Request Exclusive Invitation
+                            </button>
+                        </div>
+
+                        <!-- Interactive Verification Modal success overlay -->
+                        <div id="event-success-modal" class="hidden absolute inset-0 bg-stone-950/95 rounded-2xl p-6 flex flex-col items-center justify-center text-center z-20">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500 text-emerald-500 flex items-center justify-center mb-4 shadow-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <h4 class="font-serif text-xl text-white font-bold mb-2">Credentials Allocated</h4>
+                            <p class="text-xs text-stone-300 leading-relaxed px-4">
+                                The non-transferable access pass for the Paris ceremony has been linked to your <span class="text-cartier-gold font-semibold font-serif" id="success-bottle-lbl">Bottle #169</span>. Encrypted coordination vectors will arrive via email.
+                            </p>
+                            <button onclick="resetEventForm()" class="mt-6 text-stone-500 hover:text-white text-[10px] uppercase tracking-widest transition-colors font-semibold">
+                                Complete Process
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECHNICAL FEATURES SEGMENT (HIGHLIGHTING THE PHYSICAL DESIGN SPECIFICATIONS) -->
+        <section class="max-w-7xl mx-auto px-6 py-16">
+            <div class="text-center space-y-3 mb-16">
+                <span class="text-xs uppercase tracking-[0.3em] text-cartier-gold font-bold">Materials & Craftsmanship</span>
+                <h2 class="font-serif text-3xl lg:text-4xl text-cartier-red font-bold">A Distinctly Tactile Masterpiece</h2>
+            </div>
+
+            <!-- Detailed structural highlight elements grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Highlight 01: Gold Hot Stamping -->
+                <div class="bg-white border border-gray-100 rounded-2xl p-8 hover:border-cartier-gold/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-6">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cartier-red to-cartier-redDark text-cartier-gold flex items-center justify-center font-serif text-xl font-bold border border-cartier-gold/20">
+                            01
+                        </div>
+                        <h3 class="font-sans text-xl font-black text-cartier-red tracking-wide uppercase leading-snug">
+                            GOLD HOT STAMPING AND SANDY SPOT UV CREATE TACTILE CONTRASTS ACROSS THE SURFACE.
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed pt-2 border-t border-gray-50">
+                            The seamless coupling of pure 24-carat gold leaf hot stamping and granular spot UV layers yields structural friction on touch, outlining the geometric silhouette of the presentation package.
+                        </p>
+                    </div>
+                    <div class="pt-6 text-cartier-gold group-hover:translate-x-2 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Highlight 02: Blind Embossing -->
+                <div class="bg-white border border-gray-100 rounded-2xl p-8 hover:border-cartier-gold/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-6">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cartier-red to-cartier-redDark text-cartier-gold flex items-center justify-center font-serif text-xl font-bold border border-cartier-gold/20">
+                            02
+                        </div>
+                        <h3 class="font-sans text-xl font-black text-cartier-red tracking-wide uppercase leading-snug">
+                            BLIND EMBOSSING AND LASER ENGRAVING ADD DEPTH TO THE GEOMETRIC LATTICE PATTERN.
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed pt-2 border-t border-gray-50">
+                            Traditional heavy blind embossing meets surgical precision laser carving. Together, they etch Cartier's legendary protective lattice framework into the surfaces, projecting visual structural depth.
+                        </p>
+                    </div>
+                    <div class="pt-6 text-cartier-gold group-hover:translate-x-2 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Highlight 03: NFC Secure Integration -->
+                <div class="bg-white border border-gray-100 rounded-2xl p-8 hover:border-cartier-gold/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div class="space-y-6">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cartier-red to-cartier-redDark text-cartier-gold flex items-center justify-center font-serif text-xl font-bold border border-cartier-gold/20">
+                            03
+                        </div>
+                        <h3 class="font-sans text-xl font-black text-cartier-red tracking-wide uppercase leading-snug">
+                            NFC INTEGRATION ENABLES BLOCKCHAIN AUTHENTICATION AND DIGITAL OWNERSHIP.
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed pt-2 border-t border-gray-50">
+                            A passive, non-powered cryptographic microchip delivers secure telemetry scans to any mobile device. Instantly certifies true ownership rights and prevents counterfeit operations.
+                        </p>
+                    </div>
+                    <div class="pt-6 text-cartier-gold group-hover:translate-x-2 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION: COHORT VIP PRIVY REGISTRY -->
+        <section class="bg-stone-100 py-20 border-y border-cartier-gold/15">
+            <div class="max-w-4xl mx-auto px-6 text-center space-y-8">
+                <span class="text-xs uppercase tracking-[0.35em] text-cartier-gold font-bold">Maison Private Club</span>
+                <h2 class="font-serif text-3xl lg:text-4xl text-cartier-red font-bold">Register with the Inner Circle</h2>
+                <p class="text-sm text-gray-600 max-w-lg mx-auto leading-relaxed">
+                    Be the first to access highly restricted Cartier previews, secure private drops of rare fragrances, and bespoke olfactory consulting inside our global private salons.
+                </p>
+
+                <!-- Interactive form with validation elements -->
+                <div class="relative max-w-md mx-auto">
+                    <div id="newsletter-form" class="flex flex-col sm:flex-row gap-3">
+                        <input type="email" id="newsletter-email" placeholder="Your confidential email address" class="flex-grow bg-white border border-cartier-gold/30 rounded-lg px-4 py-3.5 text-sm text-cartier-charcoal focus:outline-none focus:border-cartier-red transition-all duration-300 placeholder-gray-400">
+                        <button onclick="registerNewsletter()" class="bg-cartier-red hover:bg-cartier-redDark text-white text-xs uppercase tracking-widest font-semibold px-6 py-3.5 rounded-lg transition-all duration-300 shadow-md whitespace-nowrap border border-cartier-gold/10">
+                            Join Circle
+                        </button>
+                    </div>
+
+                    <!-- Successful VIP registration confirmation layout -->
+                    <div id="newsletter-success" class="hidden text-emerald-700 bg-emerald-50 border border-emerald-200 px-6 py-4 rounded-lg text-xs font-semibold flex items-center justify-center space-x-3 transition-all duration-300">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Welcome to the Private Circle. Your communication channel is securely verified.</span>
+                    </div>
+                </div>
+                
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest font-mono">Cartier Confidential Security Protocol</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Brand Footer -->
+    <footer class="bg-cartier-charcoal text-gray-400 py-16 px-6 border-t border-cartier-gold/15">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0 text-center md:text-left">
+            <div>
+                <span class="font-serif text-2xl tracking-[0.2em] text-white">Cartier</span>
+                <p class="text-[10px] tracking-widest uppercase text-cartier-gold mt-1.5">Haute Parfumerie & Digital Certifications</p>
+            </div>
+            
+            <div class="text-xs text-gray-500 space-y-1">
+                <p>&copy; 2026 Maison Cartier. All rights reserved.</p>
+                <p class="font-mono text-[9px]">NFC Verification Hub v3.0 // Secure Tokenized Protocol</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGICAL ARCHITECTURE & INTERACTION JS -->
+    <script>
+        // High-fidelity synthesized audio engine utilizing Web Audio API
+        let audioCtx = null;
+
+        function playSynthesizedSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                if (type === 'tick') {
+                    // Subtle tick during scanning phase
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } 
+                else if (type === 'success') {
+                    // Luxurious gold success chime (two harmonized notes)
+                    let now = audioCtx.currentTime;
+                    
+                    // Low root chime
+                    let osc1 = audioCtx.createOscillator();
+                    let gain1 = audioCtx.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(523.25, now); // C5
+                    gain1.gain.setValueAtTime(0.08, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+                    
+                    // High third chime (bright and elegant)
+                    let osc2 = audioCtx.createOscillator();
+                    let gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    gain2.gain.setValueAtTime(0.05, now + 0.08);
+                    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+
+                    osc1.start(now);
+                    osc1.stop(now + 1.3);
+                    osc2.start(now + 0.08);
+                    osc2.stop(now + 1.6);
+                }
+            } catch (err) {
+                console.log("Audio synthesis not initialized yet:", err);
+            }
+        }
+
+        // Specimen Database representation
+        const bottleData = {
+            "169": {
+                display: "Bottle #169 / 500",
+                hash: "0x7B118749ACf119059e419823908f978C12eA98AA",
+                date: "June 26, 2026",
+                status: "● Authentic & Sealed"
+            },
+            "001": {
+                display: "Bottle #001 / 500",
+                hash: "0x0017B11c1d92a01982b6830113f8A059c23fE21B",
+                date: "January 12, 2026",
+                status: "● Genesis Edition Verified"
+            },
+            "250": {
+                display: "Bottle #250 / 500",
+                hash: "0x2506B89ACf7a1959c41982110c7fA1591eA059b8",
+                date: "April 14, 2026",
+                status: "● Authentic & Logged"
+            },
+            "500": {
+                display: "Bottle #500 / 500",
+                hash: "0x5009F81b490e59ee118729013c70f803AA110A59",
+                date: "June 25, 2026",
+                status: "● Final Masterpiece Verified"
+            }
+        };
+
+        let currentActiveBottle = "169";
+
+        // Automatic clean checkmark verification animation sequence
+        function startVerificationSequence() {
+            const overlay = document.getElementById('verification-overlay');
+            const spinner = document.getElementById('spinner');
+            const checkmarkWrapper = document.getElementById('checkmark-wrapper');
+            const statusTitle = document.getElementById('status-title');
+            const statusDesc = document.getElementById('status-desc');
+
+            // Reset UI states
+            document.body.classList.add('overflow-hidden');
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            spinner.style.opacity = '1';
+            checkmarkWrapper.classList.remove('verified');
+            checkmarkWrapper.style.opacity = '0';
+            checkmarkWrapper.classList.add('scale-90');
+            statusTitle.innerText = "Verifying NFC Certificate...";
+            statusDesc.innerText = "Securing cryptographic twin ledger";
+
+            // Phase 1: Reading element
+            setTimeout(() => {
+                statusTitle.innerText = "Reading Cryptographic Chip...";
+                statusDesc.innerText = "Reconciling 13.56 MHz signature";
+                playSynthesizedSound('tick');
+            }, 800);
+
+            // Phase 2: Decrypting
+            setTimeout(() => {
+                statusTitle.innerText = "Validating Key Match...";
+                statusDesc.innerText = "Verifying with Cartier Ledger Protocols";
+                playSynthesizedSound('tick');
+            }, 1600);
+
+            // Phase 3: Spunta (Checkmark Draw Animation)
+            setTimeout(() => {
+                // Hide spinner and morph into beautiful checkmark
+                spinner.style.opacity = '0';
+                checkmarkWrapper.style.opacity = '1';
+                checkmarkWrapper.classList.remove('scale-90');
+                checkmarkWrapper.classList.add('scale-100', 'verified');
+                
+                // Success updates
+                statusTitle.innerText = "Certificate Authenticated";
+                statusTitle.classList.add('text-cartier-goldLight');
+                statusDesc.innerText = "Bottle #169 Confirmed Genuine";
+                
+                // Play luxury chime
+                playSynthesizedSound('success');
+            }, 2300);
+
+            // Phase 4: Smooth Fadeout and site unlock
+            setTimeout(() => {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                document.body.classList.remove('overflow-hidden');
+            }, 4000);
+        }
+
+        // Replay animation utility (accessible by clicking header)
+        function replayAnimation() {
+            startVerificationSequence();
+        }
+
+        // Dynamic change of verified specimens
+        function changeBottle(val) {
+            currentActiveBottle = val;
+            const data = bottleData[val];
+            if (data) {
+                // UI panel update
+                document.getElementById('bottle-display').innerText = data.display;
+                document.getElementById('box-plate-number').innerText = val + " / 500";
+                document.getElementById('phone-number-display').innerText = "N. " + val + "/500";
+                document.getElementById('event-bottle-id').value = "Bottle #" + val;
+                
+                // Status update
+                const statusBadge = document.getElementById('bottle-status-badge');
+                statusBadge.innerText = data.status;
+
+                // Hash signatures update
+                const truncatedHash = data.hash.substring(0, 6) + "..." + data.hash.substring(data.hash.length - 8);
+                const hashElement = document.querySelector('[title="Copy Signature Hash"]');
+                hashElement.innerText = truncatedHash;
+                hashElement.setAttribute('onclick', `copyHash('${data.hash}')`);
+
+                // Simulate device validation audio confirmation
+                playSynthesizedSound('tick');
+            }
+        }
+
+        // Clipboard function securely utilizing temporary elements
+        function copyHash(customHash) {
+            const hashToCopy = customHash || "0x7B118749ACf119059e419823908f978C12eA98AA";
+            
+            // Secure copy implementation for frames
+            const el = document.createElement('textarea');
+            el.value = hashToCopy;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            playSynthesizedSound('tick');
+
+            // Success feedback toast presentation
+            const toast = document.getElementById('copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // VIP newsletter registry validations
+        function registerNewsletter() {
+            const emailInput = document.getElementById('newsletter-email');
+            if (emailInput.value.trim() === "" || !emailInput.value.includes('@')) {
+                emailInput.style.borderColor = "#7B1113"; // Set crimson border warning
+                playSynthesizedSound('tick');
+                return;
+            }
+
+            playSynthesizedSound('success');
+            // Animate transition layout
+            document.getElementById('newsletter-form').classList.add('hidden');
+            document.getElementById('newsletter-success').classList.remove('hidden');
+        }
+
+        // Exclusive Paris Event RSVP processing
+        function requestEventPass() {
+            const name = document.getElementById('event-name');
+            const email = document.getElementById('event-email');
+
+            // Standard input check
+            let valid = true;
+            if (name.value.trim() === "") {
+                name.style.borderColor = "#7B1113";
+                valid = false;
+            } else {
+                name.style.borderColor = "";
+            }
+
+            if (email.value.trim() === "" || !email.value.includes('@')) {
+                email.style.borderColor = "#7B1113";
+                valid = false;
+            } else {
+                email.style.borderColor = "";
+            }
+
+            if (!valid) {
+                playSynthesizedSound('tick');
+                return;
+            }
+
+            // Reveal modal upon successful processing
+            playSynthesizedSound('success');
+            document.getElementById('success-bottle-lbl').innerText = "Bottle #" + currentActiveBottle;
+            document.getElementById('event-success-modal').classList.remove('hidden');
+        }
+
+        function resetEventForm() {
+            playSynthesizedSound('tick');
+            document.getElementById('event-name').value = "";
+            document.getElementById('event-email').value = "";
+            document.getElementById('event-success-modal').classList.add('hidden');
+        }
+
+        // Initialize state on browser load
+        window.onload = function() {
+            startVerificationSequence();
+        }
+    </script>
+</body>
+</html>
